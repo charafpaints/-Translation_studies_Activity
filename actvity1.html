@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antoine Berman: Translation Analytics Workbook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Light Theme Palette */
+            --bg-main: #F4F7F9; /* Very light cool gray/blue */
+            --bg-card: #FFFFFF;
+            --text-main: #2D3748;
+            --text-muted: #718096;
+            --primary-blue: #2B6CB0; /* Academic Blue */
+            --accent-gold: #D69E2E;
+            --border-light: #E2E8F0;
+            --success-green: #38A169;
+            --error-red: #E53E3E;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-main);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Lora', serif;
+        }
+
+        /* --- LANDING PAGE --- */
+        #landing-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: radial-gradient(circle at top right, rgba(214, 158, 46, 0.1) 0%, transparent 50%), var(--bg-main);
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 100;
+            transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease;
+        }
+
+        #landing-page.hidden {
+            transform: translateY(-100vh);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .landing-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            max-width: 800px;
+            width: 100%;
+            padding: 60px 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(43, 108, 176, 0.08);
+        }
+
+        .course-tag {
+            background: rgba(43, 108, 176, 0.1);
+            color: var(--primary-blue);
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            display: inline-block;
+            margin-bottom: 25px;
+        }
+
+        .landing-card h1 {
+            font-size: 2.8rem;
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .landing-card h2 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 45px;
+            text-align: left;
+            border-top: 2px dashed var(--border-light);
+            padding-top: 30px;
+        }
+
+        .meta-item h4 {
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .meta-item p, .meta-item li {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .presenters-list { list-style: none; }
+        .presenters-list li { margin-bottom: 6px; }
+
+        .start-btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 16px 45px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(43, 108, 176, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            background: #235A94;
+            box-shadow: 0 15px 25px rgba(43, 108, 176, 0.3);
+        }
+
+        /* --- MAIN ACTIVITY WORKSPACE --- */
+        #workspace {
+            padding: 60px 20px;
+            opacity: 0;
+            display: none;
+            transition: opacity 0.5s ease;
+        }
+
+        #workspace.visible {
+            opacity: 1;
+            display: block;
+        }
+
+        header.app-header {
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto 50px auto;
+        }
+
+        header.app-header h1 {
+            color: var(--primary-blue);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-light);
+            border-top: 5px solid var(--primary-blue);
+        }
+
+        .section-card h2 {
+            color: var(--primary-blue);
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-card h2 i { color: var(--accent-gold); }
+
+        /* --- ACTIVITY 1: THE 12 TENDENCIES EXPLORER --- */
+        .tendency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .tendency-btn {
+            background: var(--bg-main);
+            border: 1px solid var(--border-light);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tendency-btn:hover, .tendency-btn.active {
+            background: rgba(43, 108, 176, 0.05);
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .tendency-display {
+            margin-top: 25px;
+            background: rgba(214, 158, 46, 0.1);
+            border-left: 4px solid var(--accent-gold);
+            padding: 25px;
+            border-radius: 0 8px 8px 0;
+            font-size: 1.1rem;
+            min-height: 100px;
+        }
+
+        /* --- ACTIVITY 2: THE PHILOSOPHY SORTER --- */
+        .sorter-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .sort-column {
+            background: var(--bg-main);
+            border: 2px dashed var(--border-light);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 300px;
+        }
+        
+        .sort-column h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary-blue);
+        }
+
+        .draggable-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: grab;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .draggable-item:active { cursor: grabbing; }
+
+        .bank { margin-bottom: 30px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+        /* --- ACTIVITY 3: SCENARIO DIAGNOSIS --- */
+        .scenario-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .nav-dot {
+            height: 12px; width: 12px; border-radius: 50%;
+            background: var(--border-light); cursor: pointer;
+        }
+        .nav-dot.active { background: var(--primary-blue); }
+
+        .scenario-box {
+            background: var(--bg-main);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+
+        .text-block {
+            background: var(--bg-card);
+            padding: 15px;
+            border-left: 4px solid var(--primary-blue);
+            margin: 10px 0 20px 0;
+            border-radius: 4px;
+            font-family: 'Lora', serif;
+            font-style: italic;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            margin-bottom: 15px;
+            background: var(--bg-card);
+        }
+
+        .feedback { font-weight: 600; margin-top: 10px; min-height: 24px; padding: 10px; border-radius: 6px; }
+        .feedback.success { background: rgba(56, 161, 105, 0.1); color: var(--success-green); }
+        .feedback.error { background: rgba(229, 62, 62, 0.1); color: var(--error-red); }
+
+    </style>
+</head>
+<body>
+
+<div id="landing-page">
+    <div class="landing-card">
+        <span class="course-tag">Course: Translation Studies</span>
+        <h1>Antoine Berman: Translation and the Trials of the Foreign</h1>
+        <h2>Interactive Seminar Workbook (S2: 2025-26)</h2>
+        
+        <div class="meta-grid">
+            <div class="meta-item">
+                <h4><i class="fa-solid fa-graduation-cap"></i> Under the Supervision of</h4>
+                <p>Prof. Abdellah El Boubekri</p>
+            </div>
+            <div class="meta-item">
+                <h4><i class="fa-solid fa-users"></i> Presenters</h4>
+                <ul class="presenters-list">
+                    <li>FIRARHE CHARAF</li>
+                    <li>ELOUARDI SAMIA</li>
+                    <li>HAMMOU INASS</li>
+                </ul>
+            </div>
+        </div>
+
+        <button class="start-btn" onclick="startSeminar()">
+            Start Interactive Workbook <i class="fa-solid fa-arrow-right" style="margin-left:8px;"></i>
+        </button>
+    </div>
+</div>
+
+<div id="workspace">
+    <header class="app-header">
+        <h1>Berman's Negative Analytic</h1>
+        <p>Master the 12 Deforming Tendencies, Heteroglossia, and the Ethics of Translation.</p>
+    </header>
+
+    <div class="container">
+
+        <div class="section-card">
+            <h2><i class="fa-solid fa-scale-balanced"></i> 1. The Two Figures of Translation</h2>
+            <p style="margin-bottom: 20px; color: var(--text-muted);">Berman outlines two opposing ways to translate. Drag the concepts from the bank into the correct paradigm.</p>
+            
+            <div class="bank" id="concept-bank" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <div class="draggable-item" draggable="true" ondragstart="drag(event)" id="drag1">Separation of Spirit and Letter</div>
+                <div class="draggable-item" draggable="true" ondragstart="drag(event)" id="drag2">Welcoming the Foreign as Foreign</div>
+                <div class="draggable-item" draggable="true" ondragstart="drag(event)" id="drag3">Focus on "Clear and Elegant" prose</div>
+                <div class="draggable-item" draggable="true" ondragstart="drag(event)" id="drag4">Labor upon the Letter (Signifiers)</div>
+                <div class="draggable-item" draggable="true" ondragstart="drag(event)" id="drag5">Destroys the underlying networks</div>
+            </div>
+
+            <div class="sorter-container">
+                <div class="sort-column" id="platonic-col" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <h3>The Platonic / Ethnocentric Figure</h3>
+                    </div>
+                <div class="sort-column" id="ethical-col" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <h3>The Ethical / Literal Figure (The Trial)</h3>
+                    </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2><i class="fa-solid fa-book-open-reader"></i> 2. The 12 Deforming Tendencies Map</h2>
+            <p style="margin-bottom: 20px; color: var(--text-muted);">Click on a tendency from Berman's Negative Analytic to reveal how it subconsciouslly ruins the "Work."</p>
+            
+            <div class="tendency-grid">
+                <button class="tendency-btn" onclick="showTendency('rat')">Rationalization <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('clar')">Clarification <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('exp')">Expansion <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('enn')">Ennoblement <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('qual')">Qualitative Impoverishment <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('quan')">Quantitative Impoverishment <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('rhy')">Destruction of Rhythms <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('net')">Destruction of Underlying Networks <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('lin')">Destruction of Linguistic Patternings <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('ver')">Destruction of Vernacular Networks <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('exp2')">Destruction of Expressions/Idioms <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="tendency-btn" onclick="showTendency('het')">Effacement of Superimposition <i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+
+            <div class="tendency-display" id="tendency-desc">
+                <em>Select a tendency from the grid above to view Berman's definition.</em>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2><i class="fa-solid fa-magnifying-glass"></i> 3. The Deformation Detective</h2>
+            <p style="margin-bottom: 20px; color: var(--text-muted);">Analyze the translation shifts below. Which tendency is actively deforming the text?</p>
+            
+            <div class="scenario-nav" id="scenario-dots">
+                </div>
+
+            <div class="scenario-box">
+                <div id="scenario-content">
+                    </div>
+                
+                <label for="scenario-select" style="font-weight: 600;">Diagnose the Deformation:</label>
+                <select id="scenario-select" onchange="checkScenario()">
+                    <option value="">-- Select Tendency --</option>
+                    <option value="Expansion">Expansion</option>
+                    <option value="Ennoblement">Ennoblement</option>
+                    <option value="Effacement of Superimposition">Effacement of Superimposition (Heteroglossia)</option>
+                    <option value="Clarification">Clarification</option>
+                </select>
+                <div id="scenario-feedback" class="feedback" style="display:none;"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // --- APP NAVIGATION ---
+    function startSeminar() {
+        document.getElementById('landing-page').classList.add('hidden');
+        setTimeout(() => {
+            document.getElementById('landing-page').style.display = 'none';
+            const ws = document.getElementById('workspace');
+            ws.style.display = 'block';
+            setTimeout(() => ws.classList.add('visible'), 50);
+        }, 600);
+    }
+
+    // --- DRAG AND DROP (Philosophy Sorter) ---
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+    function drop(ev) {
+        ev.preventDefault();
+        var data = ev.dataTransfer.getData("text");
+        var target = ev.target;
+        // Ensure we drop into the column, not into another text item
+        if(target.classList.contains('sort-column') || target.id === 'concept-bank') {
+            target.appendChild(document.getElementById(data));
+        } else if (target.parentNode.classList.contains('sort-column')) {
+            target.parentNode.appendChild(document.getElementById(data));
+        }
+    }
+
+    // --- TENDENCIES DICTIONARY ---
+    const tendenciesData = {
+        'rat': "<strong>Rationalization:</strong> Rearranging syntax and punctuation according to standard, logical discursive order. It turns concrete prose into abstract prose.",
+        'clar': "<strong>Clarification:</strong> Moving from polysemy to monosemy. Imposing definiteness where the original text was intentionally ambiguous or indefinite.",
+        'exp': "<strong>Expansion:</strong> Adding words (inflation) to 'muffle' the work's voice. Berman calls this horizontalizing what is deep and vertical in the original.",
+        'enn': "<strong>Ennoblement:</strong> Rhetorization and elegant rewriting. Erasing the original's gritty orality or intentional 'bad writing' to make it sound classically poetic.",
+        'qual': "<strong>Qualitative Impoverishment:</strong> Replacing sonorous, sensory, or iconic terms with generic figures that lack physical and acoustic density.",
+        'quan': "<strong>Quantitative Impoverishment:</strong> Lexical loss. Using fewer signifiers (synonyms) than the original text differentiates.",
+        'rhy': "<strong>Destruction of Rhythms:</strong> Arbitrary changes to punctuation that ruin the musical, polylogic flow of the prose.",
+        'net': "<strong>Destruction of Underlying Networks:</strong> Erasing the hidden chains of signifiers and subconscious word-obsessions that an author spreads across a novel.",
+        'lin': "<strong>Destruction of Linguistic Patternings:</strong> Standardizing the unique sentence constructions of the author, turning their unique voice into an incoherent patchwork.",
+        'ver': "<strong>Destruction of Vernacular Networks:</strong> Erasing local language, slang, or dialects, or worse, exoticizing them with italics rather than respecting their 'soil'.",
+        'exp2': "<strong>Destruction of Expressions/Idioms:</strong> Replacing an authentic foreign proverb with an existing target-language equivalent, completely erasing the foreign imagery.",
+        'het': "<strong>Effacement of the Superimposition of Languages:</strong> The Babelian problem. Erasing the tension between a local dialect and the dominant koine (standard language) when multiple voices exist in a novel."
+    };
+
+    function showTendency(key) {
+        document.querySelectorAll('.tendency-btn').forEach(btn => btn.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        document.getElementById('tendency-desc').innerHTML = tendenciesData[key];
+    }
+
+    // --- SCENARIO DETECTIVE LOGIC ---
+    const scenarios = [
+        {
+            original: "He walked. Street empty. Cold.",
+            translation: "He walked down the avenue. The street was completely empty, and the air was terribly cold.",
+            answer: "Expansion",
+            feedback: "Correct! The translator unrolled and inflated the tight, compressed prose, making it longer and 'horizontal'."
+        },
+        {
+            original: "A peasant character speaks in rough, ungrammatical, rural slang to a wealthy Duke speaking high-class standard language.",
+            translation: "Both the peasant and the Duke speak in perfectly standard, grammatically correct English.",
+            answer: "Effacement of Superimposition",
+            feedback: "Correct! The translation erased the heteroglossia (the coexistence of different socio-linguistic voices or dialects)."
+        },
+        {
+            original: "She looked at the thing with a grimace. 'Ain't no way I'm eating that trash.'",
+            translation: "She gazed upon the item with disdain. 'Under no circumstances shall I consume such refuse.'",
+            answer: "Ennoblement",
+            feedback: "Correct! The translator 'ennobled' the text by making raw, oral speech sound ridiculously elegant and classical."
+        }
+    ];
+
+    let currentScenario = 0;
+
+    function renderScenario() {
+        // Dots
+        const dotsHTML = scenarios.map((_, i) => 
+            `<div class="nav-dot ${i === currentScenario ? 'active' : ''}" onclick="loadScenario(${i})"></div>`
+        ).join('');
+        document.getElementById('scenario-dots').innerHTML = dotsHTML;
+
+        // Content
+        const s = scenarios[currentScenario];
+        document.getElementById('scenario-content').innerHTML = `
+            <strong>Original Element:</strong>
+            <div class="text-block">${s.original}</div>
+            <strong>Translation Result:</strong>
+            <div class="text-block">${s.translation}</div>
+        `;
+        
+        // Reset Dropdown & Feedback
+        document.getElementById('scenario-select').value = "";
+        document.getElementById('scenario-feedback').style.display = "none";
+    }
+
+    function loadScenario(index) {
+        currentScenario = index;
+        renderScenario();
+    }
+
+    function checkScenario() {
+        const val = document.getElementById('scenario-select').value;
+        const feedbackDiv = document.getElementById('scenario-feedback');
+        const s = scenarios[currentScenario];
+
+        if (!val) {
+            feedbackDiv.style.display = "none";
+            return;
+        }
+
+        feedbackDiv.style.display = "block";
+        if (val === s.answer) {
+            feedbackDiv.className = "feedback success";
+            feedbackDiv.innerHTML = `<i class="fa-solid fa-check-circle"></i> ${s.feedback}`;
+        } else {
+            feedbackDiv.className = "feedback error";
+            feedbackDiv.innerHTML = `<i class="fa-solid fa-times-circle"></i> Incorrect. Review Berman's definitions above.`;
+        }
+    }
+
+    // Initialize
+    window.onload = () => {
+        renderScenario();
+    };
+</script>
+</body>
+</html>
